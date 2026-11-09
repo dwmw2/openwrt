@@ -1,0 +1,19 @@
+The firmware download allocates its 64 KiB chunks with GFP_ATOMIC, which
+on ARM come from the 256 KiB atomic pool. The pool runs out at the
+fourth chunk:
+
+  MEI_DRV: no memory for chunk[3] size 65536.
+
+All the callers may sleep, so use GFP_KERNEL.
+
+--- a/src/drv_mei_cpe_linux.h
++++ b/src/drv_mei_cpe_linux.h
+@@ -618,7 +618,7 @@
+ #endif /* #if (MEI_DRV_IFXOS_ENABLE == 0)*/
+ 
+ #define MEI_DRVOS_DMA_Malloc(hwdev, size, ptr_phy) \
+-               dma_alloc_coherent((hwdev), (size), (dma_addr_t *)(ptr_phy), GFP_ATOMIC)
++               dma_alloc_coherent((hwdev), (size), (dma_addr_t *)(ptr_phy), GFP_KERNEL)
+ 
+ #define MEI_DRVOS_DMA_Free(hwdev, size, ptr_virt, ptr_phy) \
+                dma_free_coherent((hwdev), (size), (ptr_virt), (dma_addr_t)(ptr_phy))

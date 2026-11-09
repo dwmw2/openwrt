@@ -1,0 +1,15 @@
+<lantiq_soc.h> is the lantiq MIPS arch header; not available (or
+needed) when driving a VRX320 PCIe EP from a foreign host SoC.
+
+--- a/src/drv_mei_cpe_linux.c
++++ b/src/drv_mei_cpe_linux.c
+@@ -114,7 +114,9 @@
+ 
+ #include "drv_mei_cpe_api_atm_ptm_intern.h"
+ 
++#if (MEI_SUPPORT_DEVICE_VR10_320 != 1)
+ #include <lantiq_soc.h>
++#endif
+ 
+ /* ===================================
+    extern function declarations

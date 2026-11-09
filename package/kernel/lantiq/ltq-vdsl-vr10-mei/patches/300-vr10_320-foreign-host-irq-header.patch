@@ -1,0 +1,18 @@
+The bare <irq.h> is the lantiq MIPS arch header.  On a foreign host SoC
+(VR10_320 == VRX320 behind PCIe) use the generic kernel header instead.
+
+--- a/src/drv_mei_cpe_linux.h
++++ b/src/drv_mei_cpe_linux.h
+@@ -45,7 +45,11 @@
+       #include <linux/irq.h>
+    #endif
+ #else
+-   #include <irq.h>
++   #if (MEI_SUPPORT_DEVICE_VR10_320 == 1)
++      #include <linux/irq.h>
++   #else
++      #include <irq.h>
++   #endif
+    #include <net/net_namespace.h>
+    #include <linux/platform_device.h>
+    #include <linux/of_irq.h>

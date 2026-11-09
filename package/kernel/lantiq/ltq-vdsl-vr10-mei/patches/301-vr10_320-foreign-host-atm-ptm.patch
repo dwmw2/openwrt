@@ -1,0 +1,39 @@
+On VR10_320 (VRX320 PCIe EP on a foreign host SoC) there is no lantiq
+arch <lantiq_atm.h>; the equivalent definitions are staged as
+<linux/lantiq_atm.h> by the vrx320_tc package.  The ifx_mei_* compat
+shim is for the lantiq ltq-atm/ltq-ptm drivers; the VRX320 TC driver
+exports the real ppa_callback_get()/ppa_callback_set() instead, so the
+local shim (and its conflicting ppa_callback_get definition) must not
+be built.
+
+--- a/src/drv_mei_cpe_api_atm_ptm_intern.c
++++ b/src/drv_mei_cpe_api_atm_ptm_intern.c
+@@ -32,7 +32,11 @@
+          #include <linux/atm.h>
+       #endif
+    #else
+-      #include <lantiq_atm.h>
++      #if (MEI_SUPPORT_DEVICE_VR10_320 == 1)
++         #include <linux/lantiq_atm.h>
++      #else
++         #include <lantiq_atm.h>
++      #endif
+    #endif
+ #else
+    #error "ATM/PTM internal interface is only supported for Linux!"
+@@ -312,6 +316,7 @@
+     return IFX_SUCCESS;
+ }
+ 
++#if (MEI_SUPPORT_DEVICE_VR10_320 != 1)
+ #if MEI_MAX_DFE_CHAN_DEVICES > 1
+ #error "Compat functions do not support MEI_MAX_DFE_CHAN_DEVICES > 1 yet"
+ #else
+@@ -360,6 +365,7 @@
+ EXPORT_SYMBOL(ifx_mei_atm_showtime_exit);
+ EXPORT_SYMBOL(ifx_mei_atm_showtime_check);
+ #endif
++#endif /* MEI_SUPPORT_DEVICE_VR10_320 != 1 */
+ 
+ EXPORT_SYMBOL (MEI_InternalXtmSwhowtimeEntrySignal);
+ EXPORT_SYMBOL (MEI_InternalXtmSwhowtimeExitSignal);
