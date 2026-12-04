@@ -1333,11 +1333,13 @@ dnsmasq_stop()
 	local noresolv resolvfile localuse=1
 
 	config_get_bool noresolv "$cfg" noresolv 0
-	config_get resolvfile "$cfg" "resolvfile"
+	config_get resolvfile "$cfg" resolvfile /tmp/resolv.conf.d/resolv.conf.auto
 
 	[ "$noresolv" = 0 ] && [ "$resolvfile" != "/tmp/resolv.conf.d/resolv.conf.auto" ] && localuse=0
 	config_get_bool localuse "$cfg" localuse "$localuse"
-	[ "$localuse" -gt 0 ] && {
+	# The other instances still answer on the loopback addresses when
+	# only one instance is stopped.
+	[ "$localuse" -gt 0 ] && [ -z "$instance" ] && {
 		ln -sf resolv.conf.auto "$RESOLVCONF.$cfg"
 		mv -f "$RESOLVCONF.$cfg" "$RESOLVCONF"
 		dnsmasq_resolvconf_link
