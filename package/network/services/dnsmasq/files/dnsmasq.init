@@ -1065,10 +1065,16 @@ dnsmasq_start()
 		config_list_foreach "$cfg" "connmark_allowlist" append_connmark_allowlist
 	}
 
-	[ -n "$BOOT" ] || {
+	if [ -n "$BOOT" ]; then
+		# The devices of the interfaces are not known at boot, and only
+		# this host can reach the instance before an interface is up.
+		# Without a limit it would take the DNS port on every address
+		# that appears, also on those that are meant for another server.
+		xappend "--interface=lo"
+	else
 		config_list_foreach "$cfg" "interface" append_interface
 		config_list_foreach "$cfg" "notinterface" append_notinterface
-	}
+	fi
 	config_get_bool ignore_hosts_dir "$cfg" ignore_hosts_dir 0
 	if [ "$ignore_hosts_dir" = "1" ]; then
 		xappend "--addn-hosts=$HOSTFILE"
@@ -1280,6 +1286,10 @@ dnsmasq_start()
 
 	config_list_foreach "$cfg" addnmount append_extramount
 
+	# At boot the instance only serves this host. If this host does not
+	# resolve through it, the first interface that comes up starts it.
+	[ -n "$BOOT" ] && [ "$localuse" -eq 0 ] && return 0
+
 	procd_open_instance $cfg
 	procd_set_param command $PROG -C $CONFIGFILE -k -x /var/run/dnsmasq/dnsmasq."${cfg}".pid
 	procd_set_param file $CONFIGFILE
@@ -1368,7 +1378,11 @@ service_triggers()
 		procd_add_interface_trigger "interface.*" "$interface" /etc/init.d/dnsmasq reload
 	done
 
-	[ -n "$vrf_trigger" ] &&
+	# The boot instances are limited to the loopback device or not started
+	# at all. The first interface that comes up replaces them, also when
+	# no section names an interface. The reload sets the triggers again,
+	# without this one.
+	[ -n "$vrf_trigger$BOOT" ] &&
 		procd_add_raw_trigger "interface.*.up" 2000 /etc/init.d/dnsmasq reload
 }
 
