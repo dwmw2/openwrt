@@ -368,7 +368,9 @@ define Device/draytek_vigor2862
 	-kmod-ltq-atm-vr9 -kmod-ltq-deu-vr9 -kmod-ltq-ptm-vr9 \
 	-ltq-vdsl-vr9-app -ltq-vdsl-vr9-vectoring-fw-installer \
 	-dsl-vrx200-firmware-xdsl-a -dsl-vrx200-firmware-xdsl-b-patch \
-	-ppp-mod-pppoa kmod-usb-dwc2 kmod-usb-ledtrig-usbport
+	-ppp-mod-pppoa kmod-usb-dwc2 kmod-usb-ledtrig-usbport \
+	kmod-ltq-vdsl-vr10-mei kmod-ltq-vdsl-vr10 ltq-vdsl-vr10-app \
+	dsl-vr10-firmware-xdsl
 endef
 TARGET_DEVICES += draytek_vigor2862
 
