@@ -74,6 +74,7 @@ struct ltq_msi_pic {
 	struct irq_domain	*inner_domain;
 	raw_spinlock_t		lock;
 	int			nr_lines;
+	bool			big_endian;
 	struct ltq_msi_pic_line	lines[LANTIQ_MSI_NUM_LINES];
 	DECLARE_BITMAP(used, LANTIQ_MSI_PIC_TABLE_SZ);
 };
@@ -259,6 +260,17 @@ static int __init ltq_msi_pic_of_init(struct device_node *node,
 
 	raw_spin_lock_init(&priv->lock);
 
+	/*
+	 * The PIC compares inbound message data against its table in AHB
+	 * byte order. On xrx200 the RC driver enables the RCU inbound
+	 * byte-swapper (IFX_RCU_AHB_BE_PCIE_M), so the data arrives
+	 * byte-swapped and the PIC must decode it big-endian. On xrx300
+	 * the swapper is off (PPE DMA data must arrive unswapped) and the
+	 * data keeps PCIe little-endian wire order.
+	 */
+	priv->big_endian = of_device_is_compatible(node,
+						   "lantiq,xrx200-msi-pic");
+
 	priv->pic_base = of_iomap(node, 0);
 	if (!priv->pic_base) {
 		pr_err("%pOF: failed to map the PIC registers\n", node);
@@ -373,13 +385,8 @@ static int __init ltq_msi_pic_hw_init(void)
 	}
 	clk_enable(clk);
 
-	/*
-	 * Inbound (EP to AHB) traffic passes the RCU AHB byte-swapper
-	 * (IFX_RCU_AHB_BE_PCIE_M, always enabled by the RC driver), so
-	 * the PIC sees the message data byte-swapped from PCIe wire
-	 * order and must be told to interpret it big-endian.
-	 */
-	iowrite32be(LANTIQ_MSI_PIC_ENDIAN_BIG,
+	iowrite32be(priv->big_endian ? LANTIQ_MSI_PIC_ENDIAN_BIG
+				     : LANTIQ_MSI_PIC_ENDIAN_LITTLE,
 		    priv->pic_base + LANTIQ_MSI_PIC_ENDIAN);
 
 	for (i = 0; i < LANTIQ_MSI_PIC_TABLE_SZ; i++)
