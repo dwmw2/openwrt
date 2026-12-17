@@ -1,0 +1,30 @@
+ltq-ptm: vdsl: do not clobber the RX interrupt enable during probe
+ 
+ltq_ptm_probe() registers the net_device before it starts the PP32 and
+enables the mailbox interrupts. If the interface is opened in that
+window (netifd does this routinely), ptm_open() sets bit 0 (RX) of
+MBOX_IGU1_IER, and the plain register write in the probe path then
+overwrites the whole register with just the SWAP enable bit. The
+device transmits normally but never raises the RX mailbox interrupt,
+so it receives nothing until the interface is cycled and ptm_open()
+runs again.
+ 
+Set the SWAP enable bit with a read-modify-write instead, preserving
+an RX enable that an earlier ptm_open() has already set.
+ 
+--- a/ifxmips_ptm_vdsl.c
++++ b/ifxmips_ptm_vdsl.c
+@@ -1054,7 +1054,12 @@ static int ltq_ptm_probe(struct platform
+         err("ifx_pp32_start fail!");
+         goto PP32_START_FAIL;
+     }
+-    IFX_REG_W32(1 << 16, MBOX_IGU1_IER);    //  enable SWAP interrupt
++    /*
++     * Set the SWAP interrupt enable without clearing the RX interrupt
++     * enable; the netdev is already registered, so ptm_open() may have
++     * set it.
++     */
++    IFX_REG_W32_MASK(0, 1 << 16, MBOX_IGU1_IER);
+     IFX_REG_W32(~0, MBOX_IGU1_ISRC);
+ 
+     enable_irq(g_ptm_priv_data.irq);
