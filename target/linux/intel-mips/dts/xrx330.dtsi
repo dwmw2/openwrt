@@ -8,11 +8,10 @@
  * the EBU is at 0x16000000, the ASC1 interrupts are 103-106 and its
  * interrupt bits follow the xRX330 layout.
  *
- * The PCIe window endianness differs from VR9: the working Vigor 2862
- * configuration runs with BE_PCIE_S set and BE_PCIE_M clear in RCU
- * AHB_ENDIAN (0x4c), so the root complex node programs those two bits
- * through "intel,syscon" and the PHY node's big-endian mask covers only
- * the PDI bit.
+ * The PCIe window endianness differs from VR9: both RCU AHB_ENDIAN
+ * (0x4c) byte-swappers stay clear, so the root complex node programs
+ * those two bits through "intel,syscon" and the PHY node's big-endian
+ * mask covers only the PDI bit.
  */
 
 #include <dt-bindings/gpio/gpio.h>
@@ -345,17 +344,21 @@
 			resets = <&reset0 22 22>;
 
 			/*
-			 * BE_PCIE_M (bit 0, inbound) is set and BE_PCIE_S
-			 * (bit 4, outbound) stays clear in RCU AHB_ENDIAN,
-			 * as on the vr9: configuration space and the EP
-			 * window then read little-endian with plain readl,
-			 * proven on the Vigor 2862. With the inverse
-			 * setting every config read is byte-swapped and the
-			 * VRX320 enumerates as ID 2000:ef1b.
+			 * Both RCU AHB_ENDIAN byte-swappers stay clear.
+			 * With BE_PCIE_S (bit 4, outbound) clear,
+			 * configuration space and the EP window read
+			 * little-endian with plain readl; setting it
+			 * byte-swaps every config read and the VRX320
+			 * enumerates as ID 2000:ef1b. With BE_PCIE_M
+			 * (bit 0, inbound) clear, endpoint-master writes
+			 * (MSI messages, eDMA writes into host RAM) carry
+			 * PCIe byte order unaltered, which is what the
+			 * MSI PIC and the VRX320 datapath expect. Both
+			 * proven on the Vigor 2862.
 			 */
 			intel,syscon = <&rcu0 0x4c>;
 			intel,inbound-shift = <0>;
-			intel,inbound-swap = <1>;
+			intel,inbound-swap = <0>;
 			intel,outbound-shift = <4>;
 
 			num-lanes = <1>;
