@@ -65,6 +65,8 @@ define Device/draytek_vigor2862
   KERNEL_SIZE := 4096k
   IMAGE_SIZE := 27392k
   UBINIZE_OPTS := -E 5
-  DEVICE_PACKAGES := kmod-usb-dwc2 kmod-usb-ledtrig-usbport
+  DEVICE_PACKAGES := kmod-usb-dwc2 kmod-usb-ledtrig-usbport \
+	kmod-vrx320-ep kmod-vrx320-tc-ptm kmod-ltq-vdsl-vr10-mei \
+	kmod-ltq-vdsl-vr10 ltq-vdsl-vr10-app dsl-vr10-firmware-xdsl
 endef
 TARGET_DEVICES += draytek_vigor2862
