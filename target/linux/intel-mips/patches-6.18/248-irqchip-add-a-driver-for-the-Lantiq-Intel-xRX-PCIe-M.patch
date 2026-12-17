@@ -49,8 +49,8 @@ native on xRX200, byte-swapped elsewhere.
 ---
  drivers/irqchip/Kconfig                    |  10 +
  drivers/irqchip/Makefile                   |   1 +
- drivers/irqchip/irq-intel-xrx500-msi-pic.c | 419 +++++++++++++++++++++
- 3 files changed, 430 insertions(+)
+ drivers/irqchip/irq-intel-xrx500-msi-pic.c | 438 +++++++++++++++++++++
+ 3 files changed, 449 insertions(+)
  create mode 100644 drivers/irqchip/irq-intel-xrx500-msi-pic.c
 
 diff --git a/drivers/irqchip/Kconfig b/drivers/irqchip/Kconfig
@@ -88,10 +88,10 @@ index 3cc0318df80..a16be202049 100644
  obj-$(CONFIG_LS1X_IRQ)			+= irq-ls1x.o
 diff --git a/drivers/irqchip/irq-intel-xrx500-msi-pic.c b/drivers/irqchip/irq-intel-xrx500-msi-pic.c
 new file mode 100644
-index 00000000000..c7efc7576c5
+index 00000000000..11111111111
 --- /dev/null
 +++ b/drivers/irqchip/irq-intel-xrx500-msi-pic.c
-@@ -0,0 +1,434 @@
+@@ -0,0 +1,438 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Intel xRX500 (GRX350/GRX550) PCIe MSI Programmable Interrupt Controller.
@@ -162,9 +162,9 @@ index 00000000000..c7efc7576c5
 +};
 +
 +/*
-+ * The PIC registers on xRX300/xRX500 are attached through a
-+ * byte-swapping bus bridge and take the byte-swapped accessors. On
-+ * xRX200 the registers are attached in CPU byte order and a swapped
++ * The PIC registers on xRX500 are attached through a byte-swapping
++ * bus bridge and take the byte-swapped accessors. On xRX200 and
++ * xRX300 the registers are attached in CPU byte order and a swapped
 + * store corrupts the entry, so they take native accessors.
 + */
 +static u32 xrx500_msi_pic_read_reg(struct xrx500_msi_pic *priv,
@@ -509,10 +509,14 @@ index 00000000000..c7efc7576c5
 +	.native_regs		= true,
 +};
 +
++static const struct xrx500_msi_pic_match_data xrx300_msi_pic_data = {
++	.native_regs		= true,
++};
++
 +static const struct of_device_id xrx500_msi_pic_of_match[] = {
 +	{ .compatible = "intel,xrx500-msi-pic", .data = &xrx500_msi_pic_data },
 +	{ .compatible = "lantiq,xrx200-msi-pic", .data = &xrx200_msi_pic_data },
-+	{ .compatible = "lantiq,xrx300-msi-pic", .data = &xrx500_msi_pic_data },
++	{ .compatible = "lantiq,xrx300-msi-pic", .data = &xrx300_msi_pic_data },
 +	{ /* sentinel */ }
 +};
 +MODULE_DEVICE_TABLE(of, xrx500_msi_pic_of_match);
