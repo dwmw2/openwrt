@@ -124,7 +124,7 @@
 			reg = <0x106800 0x100>;
 			lantiq,rcu = <&rcu0>;
 			lantiq,rcu-endian-offset = <0x4c>;
-			lantiq,rcu-big-endian-mask = <0x80>; /* bit 7 */
+			lantiq,rcu-big-endian-mask = <0x91>; /* PDI, BE_PCIE_S, BE_PCIE_M */
 			big-endian;
 			resets = <&reset0 12 24>, <&reset0 22 22>;
 			reset-names = "phy", "pcie";
