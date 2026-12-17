@@ -47,6 +47,7 @@ static struct phy *ltq_pcie_phy;
 static struct reset_control *ltq_pcie_reset;
 static struct regmap *ltq_rcu_regmap;
 static bool switch_pcie_endianess;
+static bool pcie_grx390_le;
 
 static ifx_pcie_irq_t pcie_irqs[IFX_PCIE_CORE_NR] = {
     {
@@ -1012,6 +1013,20 @@ pcie_rc_initialize(int pcie_port)
 	int i, ret;
 #define IFX_PCIE_PHY_LOOP_CNT  5
 
+	if (pcie_grx390_le) {
+		/*
+		 * grx390: the DSL stack uses little-endian accessors, so
+		 * the outbound window (BE_PCIE_S set) keeps config space
+		 * and readl/writel byte-preserving, and inbound writes
+		 * must not be swapped: PPE DMA data and MSI doorbell
+		 * writes arrive in PCIe wire order.
+		 */
+		regmap_update_bits(ltq_rcu_regmap, 0x4c,
+				   IFX_RCU_AHB_BE_PCIE_M, 0x0);
+		regmap_update_bits(ltq_rcu_regmap, 0x4c,
+				   IFX_RCU_AHB_BE_PCIE_S,
+				   IFX_RCU_AHB_BE_PCIE_S);
+	} else {
 	regmap_update_bits(ltq_rcu_regmap, 0x4c, IFX_RCU_AHB_BE_PCIE_M,
 			   IFX_RCU_AHB_BE_PCIE_M);
 
@@ -1026,6 +1041,7 @@ pcie_rc_initialize(int pcie_port)
 	regmap_update_bits(ltq_rcu_regmap, 0x4c, IFX_RCU_AHB_BE_PCIE_S,
 			   0x0);
 #endif
+	}
 
 	regmap_update_bits(ltq_rcu_regmap, 0x4c, IFX_RCU_AHB_BE_XBAR_M,
 			   0x0);
@@ -1133,6 +1149,8 @@ static int ifx_pcie_bios_probe(struct platform_device *pdev)
     } else {
         switch_pcie_endianess = false;
     }
+
+    pcie_grx390_le = of_machine_is_compatible("lantiq,grx390");
 
     ltq_rcu_regmap = syscon_regmap_lookup_by_phandle(node, "lantiq,rcu");
     if (IS_ERR(ltq_rcu_regmap))
