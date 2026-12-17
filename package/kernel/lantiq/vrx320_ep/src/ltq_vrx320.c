@@ -646,6 +646,7 @@ static void ltq_pcie_remove(struct pci_dev *pdev)
 		!= 0) {
 		pr_err("%s still being used, can't remove\n",
 			__func__);
+		return;
 	}
 
 	/* Release the slot so that a re-probe does not run off the array */
@@ -655,6 +656,9 @@ static void ltq_pcie_remove(struct pci_dev *pdev)
 	cards_found--;
 	g_pcie_ep_info.dev_num = cards_found;
 	spin_unlock(&pcie_ep_lock);
+
+	if (vrx320_dma_dev == &pdev->dev)
+		vrx320_dma_dev = NULL;
 
 	iounmap(adapter->mem);
 	release_mem_region(adapter->phy_mem, adapter->memsize);
