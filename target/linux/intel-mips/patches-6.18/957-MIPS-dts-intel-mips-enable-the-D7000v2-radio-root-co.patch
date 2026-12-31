@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: David Woodhouse <dwmw2@infradead.org>
+Date: Thu, 31 Dec 2026 16:34:11 +0000
+Subject: [PATCH] MIPS: dts: intel-mips: enable the D7000v2 radio root
+ complexes
+
+Enable the first two PCIe root complexes, which carry the two WAV500
+radios (PERST# on GPIO 18 and 17, active low, inbound swap on, from
+the vendor device tree). No driver in this tree binds to them, but
+with the links up the devices are at least visible to lspci and to
+anyone who wants to poke at them: both train at Gen2 x1 and show up
+as 1bef:0810 with an 8 MiB BAR and MSI, advertising ASPM L0s/L1 for
+when they sit idle.
+
+Signed-off-by: David Woodhouse <dwmw2@infradead.org>
+---
+ .../boot/dts/intel-mips/netgear_d7000v2.dts   | 37 ++++++++++++++++++-
+ 1 file changed, 35 insertions(+), 2 deletions(-)
+
+diff --git a/arch/mips/boot/dts/intel-mips/netgear_d7000v2.dts b/arch/mips/boot/dts/intel-mips/netgear_d7000v2.dts
+index 42c5b5754..25aaa621c 100644
+--- a/arch/mips/boot/dts/intel-mips/netgear_d7000v2.dts
++++ b/arch/mips/boot/dts/intel-mips/netgear_d7000v2.dts
+@@ -630,9 +630,42 @@ &cbm {
+  * spread-spectrum reference clock per the vendor configuration.
+  *
+  * The first two root complexes carry the WAV500 radios (PERST# on
+- * GPIO 18 and 17, inbound swap on), which have no driver in this tree;
+- * they stay disabled until there is something to talk to.
++ * GPIO 18 and 17, inbound swap on). No driver in this tree binds to
++ * them, but they are enabled so the devices are visible; the links
++ * train at Gen2 x1 and the radios advertise ASPM L0s/L1.
+  */
++&pcie_phy0 {
++	status = "okay";
++	intel,ssc-enable = <1>;
++};
++
++&pcie0 {
++	status = "okay";
++	intel,inbound-swap = <1>;
++	intel,outbound-swap = <0>;
++	reset-gpios = <&gpio0 18 GPIO_ACTIVE_LOW>;
++};
++
++&pcie0_msi {
++	status = "okay";
++};
++
++&pcie_phy1 {
++	status = "okay";
++	intel,ssc-enable = <1>;
++};
++
++&pcie1 {
++	status = "okay";
++	intel,inbound-swap = <1>;
++	intel,outbound-swap = <0>;
++	reset-gpios = <&gpio0 17 GPIO_ACTIVE_LOW>;
++};
++
++&pcie1_msi {
++	status = "okay";
++};
++
+ &pcie_phy2 {
+ 	status = "okay";
+ 	intel,ssc-enable = <1>;
