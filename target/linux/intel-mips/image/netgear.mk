@@ -76,6 +76,8 @@ define Device/netgear_d7000-v2
   NETGEAR_CHK_VERSION := 1.0.0.99_1.0.1
   DEVICE_PACKAGES := kmod-dsa-lantiq-gswip-xrx500 xrx500-phy11g-firmware \
 	uboot-envtools kmod-vrx320-ep kmod-vrx320-tc-ptm kmod-ltq-vdsl-vr10 \
-	kmod-ltq-vdsl-vr10-mei ltq-vdsl-vr10-app dsl-vr10-firmware-xdsl
+	kmod-ltq-vdsl-vr10-mei ltq-vdsl-vr10-app dsl-vr10-firmware-xdsl \
+	kmod-usb-storage kmod-usb-storage-uas kmod-fs-vfat kmod-fs-ext4 \
+	block-mount usbutils pciutils
 endef
 TARGET_DEVICES += netgear_d7000-v2
